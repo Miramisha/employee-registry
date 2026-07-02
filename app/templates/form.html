@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card form-card">
+    <h1>{{ 'Редактирование сотрудника' if employee else 'Создание сотрудника' }}</h1>
+    <form method="post" action="{{ action }}" enctype="multipart/form-data" class="employee-form">
+        <label>Фамилия: <span>*</span><input required name="last_name" value="{{ employee.last_name if employee else '' }}"></label>
+        <label>Имя: <span>*</span><input required name="first_name" value="{{ employee.first_name if employee else '' }}"></label>
+        <label>Отчество: <input name="middle_name" value="{{ employee.middle_name if employee and employee.middle_name else '' }}"></label>
+        <label>Телефон: <input name="phone" type="tel" pattern="^\+?[0-9\-\s()]{7,20}$" value="{{ employee.phone if employee and employee.phone else '' }}"></label>
+        <label>Дата рождения: <input name="birth_date" type="date" value="{{ employee.birth_date if employee and employee.birth_date else '' }}"></label>
+        <label>Пол: <span>*</span><select required name="gender"><option value="">Выберите пол</option><option value="male" {% if employee and employee.gender == 'male' %}selected{% endif %}>Муж</option><option value="female" {% if employee and employee.gender == 'female' %}selected{% endif %}>Жен</option></select></label>
+        <label>Фото: <input name="photo" type="file" accept="image/*"><small>Макс размер фото 200 кБ</small></label>
+        {% if employee and employee.photo_path %}<img class="preview" src="{{ employee.photo_path }}" alt="Текущее фото">{% endif %}
+        <div class="buttons"><button type="submit">Сохранить</button><a class="button secondary" href="/">Отмена</a></div>
+        <p class="required"><span>*</span> обязательные поля</p>
+    </form>
+</section>
+{% endblock %}

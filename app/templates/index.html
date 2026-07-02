@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card">
+    <div class="header-row">
+        <h1>Реестр сотрудников</h1>
+        <a class="add-link" href="/employees/new">+ Добавить сотрудника</a>
+    </div>
+    <form class="filters" method="get">
+        <input name="q" placeholder="Поиск" value="{{ q }}">
+        <span class="hint">Поиск по ФИО, возрасту, телефону</span>
+        <div class="filter-grid">
+            <label>Пол:</label>
+            <label><input type="checkbox" name="gender" value="male" {% if 'male' in gender %}checked{% endif %}> Муж</label>
+            <label><input type="checkbox" name="gender" value="female" {% if 'female' in gender %}checked{% endif %}> Жен</label>
+            <label>Возраст:</label>
+            <input type="number" min="0" name="age_from" placeholder="с" value="{{ age_from or '' }}">
+            <input type="number" min="0" name="age_to" placeholder="по" value="{{ age_to or '' }}">
+            <button type="submit">Поиск</button>
+        </div>
+    </form>
+    <table>
+        <thead><tr><th>№ id</th><th>Фото</th><th>ФИО</th><th>Возраст</th><th>Телефон</th><th>Пол</th><th>Действие</th></tr></thead>
+        <tbody>
+        {% for employee in employees %}
+            <tr>
+                <td>{{ employee.id }}</td>
+                <td>{% if employee.photo_path %}<img class="avatar" src="{{ employee.photo_path }}" alt="Фото">{% else %}<div class="avatar placeholder">👤</div>{% endif %}</td>
+                <td>{{ employee|full_name }}</td>
+                <td>{% if employee|age is not none %}{{ employee|age }} лет{% else %}—{% endif %}</td>
+                <td>{{ employee.phone or '—' }}</td>
+                <td><span class="gender {{ employee.gender }}">{{ 'Муж.' if employee.gender == 'male' else 'Жен.' }}</span></td>
+                <td class="actions"><a href="/employees/{{ employee.id }}/edit">Ред</a><form method="post" action="/employees/{{ employee.id }}/delete" onsubmit="return confirmDelete()"><button type="submit">удал</button></form></td>
+            </tr>
+        {% else %}
+            <tr><td colspan="7" class="empty">Сотрудники не найдены</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    <div class="pages">Страницы {% for p in range(1, total_pages + 1) %}<a class="{{ 'active' if p == page else '' }}" href="?q={{ q }}&age_from={{ age_from or '' }}&age_to={{ age_to or '' }}{% for g in gender %}&gender={{ g }}{% endfor %}&page={{ p }}">{{ p }}</a>{% endfor %}</div>
+</section>
+{% endblock %}
